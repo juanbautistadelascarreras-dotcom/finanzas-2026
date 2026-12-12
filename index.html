@@ -44,7 +44,16 @@ var URL_APP = '';
   var ok = function(u){ return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u); };
   if (ok(url)) {
     var f = document.createElement('iframe');
+    /* Sin cookies: así Google no la redirige a /u/1 cuando el navegador tiene varias cuentas iniciadas. */
+    f.setAttribute('credentialless', '');
     f.src = url; f.title = 'Finanzas 2026'; f.allow = 'clipboard-write';
+    /* La llave del celular se guarda acá (almacenamiento estable) y solo se entrega a la app de este iframe. */
+    var deLaApp = function(src){ try { for (var w = src, i = 0; w && i < 6; i++, w = w.parent){ if (w === f.contentWindow) return true; if (w === w.parent) break; } } catch(e){} return false; };
+    window.addEventListener('message', function(e){
+      if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !deLaApp(e.source) || !e.data) return;
+      if (e.data.fin === 'pide-llave'){ var k = ''; try { k = localStorage.getItem('fin.llave') || ''; } catch(x){} e.source.postMessage({fin: 'llave', llave: k}, e.origin); }
+      if (e.data.fin === 'guarda-llave' && /^[0-9a-f]{64}$/.test(String(e.data.llave))){ try { localStorage.setItem('fin.llave', e.data.llave); } catch(x){} }
+    });
     f.onload = function(){ var c = document.getElementById('cargando'); if (c) c.remove(); };
     document.body.appendChild(f);
   } else {
