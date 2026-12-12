@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E131B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Finanzas 2026</title>
+<style>
+/* Cápsula: abre la app de Apps Script a pantalla completa para instalarla en el celu. */
+html,body{margin:0;height:100%;background:#F5F7FB;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#16202E}
+@media (prefers-color-scheme: dark){html,body{background:#0E131B;color:#E9EEF5}}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+.caja{max-width:420px;margin:14vh auto 0;padding:0 20px;text-align:center}
+.caja img{width:96px;height:96px;border-radius:24px}
+h1{font-size:1.6rem;margin:14px 0 6px}
+p{color:#5B6779;line-height:1.45}
+input{width:100%;box-sizing:border-box;padding:13px;border-radius:14px;border:1.5px solid #DCE3EE;font:inherit;margin:12px 0}
+button{border:0;border-radius:14px;padding:13px 20px;font:inherit;font-weight:700;background:#0E9F8C;color:#fff;min-height:48px;width:100%}
+.cargando{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;color:#5B6779}
+</style>
+</head>
+<body>
+<div class="cargando" id="cargando">Abriendo Finanzas…</div>
+<script>
+/* Si queda vacía, la cápsula toma la dirección del link de instalación o la pide una vez. */
+var URL_APP = '';
+(function(){
+  var guardada = '';
+  try { guardada = localStorage.getItem('fin.url') || ''; } catch(e){}
+  /* El link de instalación trae la app en el hash (#app=ID): se guarda en este celular y se borra de la barra,
+     así la dirección nunca queda escrita en el repositorio público. */
+  var h = /^#app=([\w-]{20,})$/.exec(location.hash);
+  if (h) {
+    guardada = 'https://script.google.com/macros/s/' + h[1] + '/exec';
+    try { localStorage.setItem('fin.url', guardada); } catch(e){}
+    history.replaceState(null, '', location.pathname);
+  }
+  var url = URL_APP || guardada;
+  var ok = function(u){ return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u); };
+  if (ok(url)) {
+    var f = document.createElement('iframe');
+    f.src = url; f.title = 'Finanzas 2026'; f.allow = 'clipboard-write';
+    f.onload = function(){ var c = document.getElementById('cargando'); if (c) c.remove(); };
+    document.body.appendChild(f);
+  } else {
+    document.getElementById('cargando').remove();
+    var d = document.createElement('div'); d.className = 'caja';
+    d.innerHTML = '<img src="icon-192.png" alt=""><h1>Finanzas 2026</h1><p>Pegá la dirección de la app que te dio Apps Script al implementarla. Termina en /exec.</p>' +
+      '<input id="u" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Dirección de la app"><button id="g">Guardar y abrir</button><p id="m"></p>';
+    document.body.appendChild(d);
+    document.getElementById('g').onclick = function(){
+      var u = document.getElementById('u').value.trim();
+      if (!ok(u)) { document.getElementById('m').textContent = 'Esa dirección no parece la de la app: tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec.'; return; }
+      try { localStorage.setItem('fin.url', u); } catch(e){}
+      location.reload();
+    };
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
